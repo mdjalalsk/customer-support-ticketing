@@ -121,10 +121,10 @@ To set up the project locally, follow these steps:
 
 ## Email Notifications
 
--   Admins receive an email notification when a new ticket is created. The `NewTicketNotification` Mailable is dispatched from `TicketController@store`.
+-   When a new ticket is created, both **Admins** and the **Customer** who created the ticket receive email notifications. These emails are sent in the background using Laravel's queue system for improved performance. The `NewTicketNotification` Mailable is dispatched from `TicketController@store`.
 
 ## Real-time Chat
 
--   The chat functionality on the ticket detail page uses Pusher. New messages are broadcast via the `NewMessage` event on a private channel (`ticket.{id}`).
+-   The chat functionality on the ticket detail page uses Pusher. New messages are broadcast via the `TicketMessageSent` event on a private channel (`ticket.{id}`).
 -   Frontend (`resources/js/pages/tickets/Show.tsx`) subscribes to this channel to display new messages in real-time.
 

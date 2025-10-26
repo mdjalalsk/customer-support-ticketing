@@ -1,0 +1,100 @@
+import AppLayout from '@/layouts/app-layout';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
+import { FormEventHandler } from 'react';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Tickets',
+        href: '/tickets',
+    },
+    {
+        title: 'Create',
+        href: '/tickets/create',
+    },
+];
+
+export default function Create() {
+    const { data, setData, post, processing, errors } = useForm({
+        title: '',
+        description: '',
+        priority: 'low',
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        post('store');
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Create Ticket" />
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+                <h2 className="text-2xl font-semibold leading-tight">Create New Ticket</h2>
+                <div className="relative min-h-screen flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 p-4 md:min-h-min dark:border-sidebar-border">
+                    <form onSubmit={submit} className="space-y-6">
+                        <div>
+                            <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Title
+                            </label>
+                            <input
+                                id="title"
+                                type="text"
+                                name="title"
+                                value={data.title}
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                onChange={(e) => setData('title', e.target.value)}
+                                required
+                            />
+                            {errors.title && <div className="text-sm text-red-600">{errors.title}</div>}
+                        </div>
+
+                        <div>
+                            <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Description
+                            </label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                value={data.description}
+                                rows={5}
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                onChange={(e) => setData('description', e.target.value)}
+                                required
+                            ></textarea>
+                            {errors.description && <div className="text-sm text-red-600">{errors.description}</div>}
+                        </div>
+
+                        <div>
+                            <label htmlFor="priority" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Priority
+                            </label>
+                            <select
+                                id="priority"
+                                name="priority"
+                                value={data.priority}
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                onChange={(e) => setData('priority', e.target.value)}
+                            >
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                            {errors.priority && <div className="text-sm text-red-600">{errors.priority}</div>}
+                        </div>
+
+                        <div className="flex items-center justify-end">
+                            <button
+                                type="submit"
+                                className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                                disabled={processing}
+                            >
+                                Create Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

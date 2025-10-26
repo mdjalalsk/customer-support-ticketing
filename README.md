@@ -15,7 +15,10 @@ This is a web-based customer support ticketing system built with Laravel 12 (bac
 
 ## Features
 
--   **Authentication & Roles:** Users can register and log in. The system supports two roles: `Admin` and `Customer`. Permissions are managed using the Spatie Laravel Role Permission package.
+-   **Authentication & Roles:** Users can register and log in. The system supports multiple roles, including `Admin` and `Customer`. Permissions are managed using the Spatie Laravel Role Permission package.
+-   **Admin Management:**
+    -   Manage user accounts (create, view, update, delete).
+    -   Manage roles and assign them to users.
 -   **Ticket Management:**
     -   Customers can create, view, and update their own tickets.
     -   Admins can view, create, update, and delete any ticket.
@@ -107,6 +110,8 @@ To set up the project locally, follow these steps:
 ## Roles and Permissions
 
 -   **Admin:**
+    -   Manage user accounts (create, view, update, delete).
+    -   Manage roles and assign them to users.
     -   Manage (view, create, update, delete) all tickets.
     -   Assign tickets to agents.
     -   Update ticket status.

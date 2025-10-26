@@ -85,20 +85,17 @@ export default function Show() {
                                 Edit Ticket
                             </Link>
                         ) : null}
-                        {isAdmin && (
-                            <button
-                                onClick={() => {
-                                    if (confirm('Are you sure you want to delete this ticket?')) {
-                                        // Handle delete logic here
-                                        // Inertia.delete(ticketsRoute('destroy', { ticket: ticket.id }).url);
-                                        alert('Delete functionality not yet implemented.');
-                                    }
-                                }}
-                                className="inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                            >
-                                Delete Ticket
-                            </button>
-                        )}
+                        {isAdmin ? (
+                            <Link
+                            href={route('tickets.destroy', ticket.id)}
+                            method="delete"
+                            as="button"
+                            className='inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2'
+                            onBefore={() => confirm('Are you sure you want to delete this ticket?')}
+                        >
+                            Delete
+                        </Link>
+                        ) : null}
                     </div>
                 </div>
 

@@ -44,23 +44,48 @@ class TicketController extends Controller
 
     public function create()
     {
-        return Inertia::render('tickets/Create');
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('Admin');
+        $assignableUsers = User::role(['Admin', 'Support'])->get(['id', 'name']);
+
+        return Inertia::render('tickets/Create', [
+            'isAdmin' => $isAdmin,
+            'assignableUsers' => $assignableUsers,
+        ]);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('Admin');
+
+        $rules = [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'priority' => 'required|in:low,medium,high',
-        ]);
+        ];
 
-        $ticket = Auth::user()->tickets()->create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'priority' => $request->priority,
-            'status' => 'open',
-        ]);
+        if ($isAdmin) {
+            $rules['status'] = 'required|in:open,in_progress,closed';
+            $rules['assigned_to'] = 'nullable|exists:users,id';
+        }
+
+        $validated = $request->validate($rules);
+
+        $ticketData = [
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'priority' => $validated['priority'],
+            'status' => $validated['status'] ?? 'open',
+            'assigned_to' => $validated['assigned_to'] ?? null,
+        ];
+
+        // Automatically set status to 'in_progress' if assigned and currently 'open' (only if admin provided assigned_to)
+        if ($isAdmin && isset($ticketData['assigned_to']) && !is_null($ticketData['assigned_to']) && ($ticketData['status'] === 'open' || !isset($validated['status']))) {
+            $ticketData['status'] = 'in_progress';
+        }
+
+        $ticket = $user->tickets()->create($ticketData);
 
         // Send notification to Admins
         $admins = User::role('Admin')->get()->pluck('email');
@@ -69,6 +94,14 @@ class TicketController extends Controller
 
         // Send notification to the customer who created the ticket
         Mail::to(Auth::user()->email)->later(60, new NewTicketNotification($ticket->load('user')));
+
+        // Send notification to the assigned agent if assigned_to is set by admin
+        if ($isAdmin && isset($ticketData['assigned_to']) && !is_null($ticketData['assigned_to'])) {
+            $assignedAgent = User::find($ticketData['assigned_to']);
+            if ($assignedAgent) {
+                Mail::to($assignedAgent->email)->send(new NewTicketNotification($ticket->load('user')));
+            }
+        }
 
         return redirect()->route('dashboard')->with('success', 'Ticket created successfully!');
     }
@@ -102,6 +135,7 @@ class TicketController extends Controller
             'auth' => [
                 'user' => $user->only('id', 'name', 'email', 'roles'),
             ],
+            'assignableUsers' => User::role(['Admin', 'Support'])->get(['id', 'name']),
         ]);
     }
 
@@ -109,15 +143,47 @@ class TicketController extends Controller
     {
         $this->authorize('update', $ticket);
 
-        $validated = $request->validate([
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('Admin');
+
+        $rules = [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'priority' => 'required|in:low,medium,high',
-            'status' => 'required|in:open,in_progress,closed',
-            'assigned_to' => 'nullable|exists:users,id',
-        ]);
+        ];
+
+        if ($isAdmin) {
+            $rules['status'] = 'required|in:open,in_progress,closed';
+            $rules['assigned_to'] = 'nullable|exists:users,id';
+        }
+
+        $validated = $request->validate($rules);
+
+        // Automatically set status to 'in_progress' if assigned and currently 'open'
+        // This logic is applied only if the fields were actually present in the request (i.e., submitted by an admin)
+        if ($isAdmin && isset($validated['assigned_to']) && !is_null($validated['assigned_to']) && $ticket->status === 'open') {
+            $validated['status'] = 'in_progress';
+        }
 
         $ticket->update($validated);
+
+        // Send notification to the assigned agent if assigned_to is changed
+        // This notification should only be sent if the change was made by an admin
+        if ($isAdmin && isset($validated['assigned_to']) && !is_null($validated['assigned_to']) && $ticket->wasChanged('assigned_to')) {
+            $assignedAgent = User::find($validated['assigned_to']);
+            
+            \Log::info('Attempting to send assignment email. Assigned Agent ID: ' . $validated['assigned_to']);
+            
+            if ($assignedAgent) {
+                \Log::info('Assigned agent found. Email: ' . $assignedAgent->email);
+                Mail::to($assignedAgent->email)->send(new NewTicketNotification($ticket->load('user')));
+                \Log::info('Assignment email sent successfully!');
+            } else {
+                \Log::warning('Assigned agent not found for ID: ' . $validated['assigned_to']);
+            }
+        } else if ($isAdmin) {
+            \Log::info('Assignment email condition not met. Assigned to changed: ' . ($ticket->wasChanged('assigned_to') ? 'yes' : 'no'));
+        }
 
         return redirect()->route('dashboard')->with('success', 'Ticket updated successfully!');
     }
@@ -154,5 +220,14 @@ class TicketController extends Controller
         ]);
 
         return back();
+    }
+
+    public function destroy(Ticket $ticket)
+    {
+        $this->authorize('delete', $ticket);
+
+        $ticket->delete();
+
+        return redirect()->route('dashboard')->with('success', 'Ticket deleted successfully!');
     }
 }

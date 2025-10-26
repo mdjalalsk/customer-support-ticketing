@@ -18,19 +18,23 @@ class DatabaseSeeder extends Seeder
         // Create roles
         $adminRole = Role::firstOrCreate(['name' => 'Admin']);
         $customerRole = Role::firstOrCreate(['name' => 'Customer']);
+        $supportRole = Role::firstOrCreate(['name' => 'Support']);
 
         // Define permissions (you can add more as needed)
         Permission::firstOrCreate(['name' => 'manage tickets']);
         Permission::firstOrCreate(['name' => 'view own tickets']);
         Permission::firstOrCreate(['name' => 'create tickets']);
+        Permission::firstOrCreate(['name' => 'assign tickets']);
+        Permission::firstOrCreate(['name' => 'reply to tickets']);
 
         // Assign permissions to roles
-        $adminRole->givePermissionTo(['manage tickets', 'view own tickets', 'create tickets']);
-        $customerRole->givePermissionTo(['view own tickets', 'create tickets']);
+        $adminRole->givePermissionTo(['manage tickets', 'view own tickets', 'create tickets', 'assign tickets', 'reply to tickets']);
+        $customerRole->givePermissionTo(['view own tickets', 'create tickets', 'reply to tickets']);
+        $supportRole->givePermissionTo(['view own tickets', 'reply to tickets', 'assign tickets']);
 
         // Create or find an Admin user
         $adminUser = User::firstOrCreate(
-            ['email' => 'test@example.com'],
+            ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
                 'password' => bcrypt('password'),
@@ -49,5 +53,16 @@ class DatabaseSeeder extends Seeder
             ]
         );
         $customerUser->assignRole('Customer');
+
+        // Create or find a Support user
+        $supportUser = User::firstOrCreate(
+            ['email' => 'support@example.com'],
+            [
+                'name' => 'Support User',
+                'password' => bcrypt('password'),
+                'email_verified_at' => now(),
+            ]
+        );
+        $supportUser->assignRole('Support');
     }
 }

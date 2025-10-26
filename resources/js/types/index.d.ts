@@ -82,5 +82,6 @@ export interface TicketComment {
 declare global {
     interface Window {
         Echo: import('laravel-echo').Echo;
+        route: (name: string, params?: any) => string;
     }
 }

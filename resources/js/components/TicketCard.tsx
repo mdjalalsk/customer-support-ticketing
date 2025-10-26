@@ -35,29 +35,32 @@ const getPriorityBadgeClass = (priority: string) => {
 export default function TicketCard({ ticket }: TicketCardProps) {
     return (
         <Link href={`/tickets/${ticket.id}`}>
-            <div className="rounded-lg border p-4 shadow-sm hover:shadow-md transition-shadow duration-200 dark:border-sidebar-border/70 dark:bg-gray-800">
-                <div className="flex items-center justify-between">
-                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white">{ticket.title}</h4>
-                    <div className="flex space-x-2">
+            <div className="w-[370px] rounded-lg border p-3 shadow-sm hover:shadow-md transition-shadow duration-200 dark:border-sidebar-border/70 dark:bg-gray-800">
+                <div className="flex items-center justify-between gap-x-2">
+                   <div className='w-3/4'>
+                     <h4 className="text-xl font-semibold text-gray-900 dark:text-white">{ticket.title}</h4>
+                    <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{ticket.description.substring(0, 120)}...</p>
+                    <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                        <p>Created By: {ticket.user.name}</p>
+                        {ticket.assignedAgent && (
+                            <p>Assigned To: {ticket.assignedAgent.name}</p>
+                        )}
+                    </div>
+                   </div>
+                    <div className="w-1/4 flex flex-col gap-y-4">
                         <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(ticket.status)}`}
+                            className={`flex items-center text-center justify-center rounded-[20px] p-2 text-xs font-medium ${getStatusBadgeClass(ticket.status)}`}
                         >
                             {ticket.status.replace(/_/g, ' ')}
                         </span>
                         <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPriorityBadgeClass(ticket.priority)}`}
+                            className={`flex items-center rounded-full justify-center p-2 text-xs font-medium ${getPriorityBadgeClass(ticket.priority)}`}
                         >
                             {ticket.priority}
                         </span>
                     </div>
                 </div>
-                <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{ticket.description.substring(0, 100)}...</p>
-                <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                    <p>Created By: {ticket.user.name}</p>
-                    {ticket.assignedAgent && (
-                        <p>Assigned To: {ticket.assignedAgent.name}</p>
-                    )}
-                </div>
+
             </div>
         </Link>
     );

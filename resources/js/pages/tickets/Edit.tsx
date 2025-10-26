@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type Ticket, type User } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm, usePage,router } from '@inertiajs/react';
 import { type PageProps } from '@inertiajs/core';
 import { FormEventHandler } from 'react';
 
@@ -10,10 +10,11 @@ interface EditTicketProps extends PageProps {
     auth: {
         user: User;
     };
+    assignableUsers: User[];
 }
 
 export default function Edit() {
-    const { ticket, isAdmin } = usePage<EditTicketProps>().props;
+    const { ticket, isAdmin, assignableUsers } = usePage<EditTicketProps>().props;
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
@@ -40,7 +41,11 @@ export default function Edit() {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        put(`/tickets/${ticket.id}/update`);
+        put(`/tickets/${ticket.id}`, {
+            onSuccess: () => {
+                router.visit(`/tickets/${ticket.id}`);
+            },
+        });
     };
 
     return (
@@ -59,7 +64,7 @@ export default function Edit() {
                                 type="text"
                                 name="title"
                                 value={data.title}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white p-2"
                                 onChange={(e) => setData('title', e.target.value)}
                                 required
                             />
@@ -75,7 +80,7 @@ export default function Edit() {
                                 name="description"
                                 value={data.description}
                                 rows={5}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white p-2"
                                 onChange={(e) => setData('description', e.target.value)}
                                 required
                             ></textarea>
@@ -90,7 +95,7 @@ export default function Edit() {
                                 id="priority"
                                 name="priority"
                                 value={data.priority}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white p-2"
                                 onChange={(e) => setData('priority', e.target.value)}
                             >
                                 <option value="low">Low</option>
@@ -109,7 +114,7 @@ export default function Edit() {
                                     id="status"
                                     name="status"
                                     value={data.status}
-                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white p-2"
                                     onChange={(e) => setData('status', e.target.value)}
                                 >
                                     <option value="open">Open</option>
@@ -125,14 +130,20 @@ export default function Edit() {
                                 <label htmlFor="assigned_to" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                                     Assigned To
                                 </label>
-                                <input
+                                <select
                                     id="assigned_to"
-                                    type="number"
                                     name="assigned_to"
                                     value={data.assigned_to || ''}
-                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white p-2"
                                     onChange={(e) => setData('assigned_to', e.target.value === '' ? null : Number(e.target.value))}
-                                />
+                                >
+                                    <option value="">Unassigned</option>
+                                    {assignableUsers.map((user) => (
+                                        <option key={user.id} value={user.id}>
+                                            {user.name}
+                                        </option>
+                                    ))}
+                                </select>
                                 {errors.assigned_to && <div className="text-sm text-red-600">{errors.assigned_to}</div>}
                             </div>
                         )}
